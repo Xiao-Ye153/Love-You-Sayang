@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Code | BY KAA707</title>
+    <style>
+        /* --- CSS SETUP --- */
+        :root {
+            --matrix-color: #ff69b4; /* Pink Matrix */
+            --heart-stroke-color: #ff0033; /* Warna Garis Bingkai (Merah) */
+            --text-color: #ffffff; /* Warna Teks Putih */
+            --glow-color: #ff1493; /* Warna Cahaya/Glow */
+            --heart-width-mobile: 320px; /* Ukuran HP */
+            --heart-width-desktop: 500px; /* Ukuran PC */
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        /* --- TEKS INTRO (Hitungan Mundur) --- */
+        .clear-text {
+            font-size: 15vw; 
+            font-weight: 900; 
+            color: #fff; 
+            opacity: 0;
+            text-shadow: 0 0 20px var(--matrix-color);
+            transition: opacity 0.5s;
+        }
+
+        /* --- CONTAINER FINAL MESSAGE --- */
+        #final-message {
+            position: relative;
+            display: none; /* Disembunyikan di awal */
+            width: var(--heart-width-mobile);
+            /* Aspek rasio hati SVG standar */
+            aspect-ratio: 1 / 0.9; 
+            animation: heartbeat 1.5s infinite alternate;
+        }
+
+        /* --- SVG JANTUNG (BINGKAI MULUS) --- */
+        .svg-heart {
+            width: 100%;
+            height: 100%;
+            fill: rgba(0, 0, 0, 0.8); /* Isi Hitam Transparan */
+            stroke: var(--heart-stroke-color); /* Garis Bingkai */
+            stroke-width: 15px; /* Ketebalan Bingkai */
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            /* Efek Glow pada Bingkai */
+            filter: drop-shadow(0 0 15px var(--glow-color)); 
+            overflow: visible;
+        }
+
+        /* --- TEKS I LOVE YOU --- */
+        .text-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .text-container p {
+            font-size: 38px; /* Ukuran Teks Mobile */
+            font-weight: bold;
+            color: var(--text-color);
+            text-shadow: 0 0 10px var(--glow-color);
+            text-align: center;
+            margin: 0;
+            line-height: 1.2;
+            
+            /* PENYESUAIAN POSISI FINAL */
+            /* Kita geser sedikit ke atas (-20px) karena bentuk hati lancip di bawah */
+            transform: translateY(-20px); 
+        }
+
+        /* --- ANIMASI DETAK --- */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* --- RESPONSIVE UNTUK PC --- */
+        @media (min-width: 768px) {
+            #final-message {
+                width: var(--heart-width-desktop);
+            }
+            .text-container p {
+                font-size: 60px; /* Teks lebih besar di PC */
+                transform: translateY(-30px); /* Penyesuaian posisi di PC */
+            }
+            .svg-heart {
+                stroke-width: 20px; /* Bingkai lebih tebal di PC */
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+
+    <div class="content">
+        <div id="display-text" class="clear-text"></div>
+
+        <div id="final-message">
+            <svg class="svg-heart" viewBox="0 0 512 512">
+                <path d="M462.3 62.6C407.5 15.9 326 24.3 275.7 76.2L256 96.5l-19.7-20.3C186.1 24.3 104.5 15.9 49.7 62.6c-62.8 53.6-66.1 149.8-9.9 207.9l193.5 199.8c12.5 12.9 32.8 12.9 45.3 0l193.5-199.8c56.3-58.1 53-154.3-9.8-207.9z"/>
+            </svg>
+            
+            <div class="text-container">
+                <p>I Love You<br>Sayang</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- SCRIPT SAMA (MATRIX & SEQUENCE) --- */
+        
+        // 1. Matrix Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        let W = canvas.width = window.innerWidth;
+        let H = canvas.height = window.innerHeight;
+        const font_size = 16;
+        let columns = Math.floor(W / font_size);
+        let drops = [];
+        for(let i=0; i<columns; i++) drops[i] = 1;
+        const chars = "LOVEYOUFOREVER1234567890";
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#ff69b4";
+            ctx.font = font_size + "px monospace";
+            for(let i=0; i<drops.length; i++){
+                const text = chars[Math.floor(Math.random()*chars.length)];
+                ctx.fillText(text, i*font_size, drops[i]*font_size);
+                if(drops[i]*font_size > H && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+        window.addEventListener('resize', () => {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            drops = []; columns = Math.floor(W/font_size);
+            for(let i=0; i<columns; i++) drops[i]=1;
+        });
+
+        // 2. Sequence Controller
+        const displayText = document.getElementById('display-text');
+        const finalMessage = document.getElementById('final-message');
+        const sequence = ["3", "2", "1", "You", "Are", "My", "Love"];
+        let step = 0;
+
+        function runSequence() {
+            if (step < sequence.length) {
+                displayText.textContent = sequence[step];
+                displayText.style.opacity = 1;
+                setTimeout(() => {
+                    displayText.style.opacity = 0;
+                    step++;
+                    setTimeout(runSequence, 500);
+                }, 1500);
+            } else {
+                displayText.style.display = 'none';
+                finalMessage.style.display = 'block'; 
+            }
+        }
+        
+        // Mulai
+        setTimeout(runSequence, 500);
+    </script>
+</body>
+</html>
